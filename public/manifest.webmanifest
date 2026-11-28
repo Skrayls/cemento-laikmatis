@@ -1,9 +1,9 @@
 {
   "id": "./",
   "name": "CEMENT TIMER PRO",
-  "short_name": "Cemento laikmatis",
-  "lang": "lt",
-  "description": "Kaulinio cemento darbo eigos laikmatis vertinimui ir mokymui",
+  "short_name": "Cement Timer",
+  "lang": "en",
+  "description": "Bone cement workflow timer for evaluation and training / Kaulinio cemento darbo eigos laikmatis vertinimui ir mokymui",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

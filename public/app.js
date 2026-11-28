@@ -1,3 +1,4 @@
+import { t, switchLanguage } from './i18n.mjs';
 import { PRODUCTS, resolveConfig, settings } from './products.mjs';
 import { STORAGE_KEY, LEGACY_KEY, createSession, openSession, sample, phaseAt, validSession, migrateLegacy } from './timing.mjs';
 
@@ -91,7 +92,8 @@ let lastFrame = 0;
 let frameHandle = null;
 
 function setText(node, value) {
-  if (node.textContent !== value) node.textContent = value;
+  const translated = t(value);
+  if (node.textContent !== translated) node.textContent = translated;
 }
 
 function timeText(ms, round = Math.floor) {
@@ -115,7 +117,7 @@ function renderNotice() {
   if (wakeNote) lines.push(wakeNote);
   const notice = element('notice');
   notice.hidden = lines.length === 0;
-  setText(notice, lines.join('\n'));
+  setText(notice, lines.map(t).join('\n'));
 }
 
 function profileName(id, fallback) {
@@ -144,7 +146,7 @@ function buildTimeline(config) {
     label.className = 'timeline-label';
     label.dataset.step = String(index);
     const heading = document.createElement('strong');
-    heading.textContent = phase.short;
+    heading.textContent = t(phase.short);
     const end = document.createElement('small');
     label.append(heading, end);
     timelineLabels.append(label);
@@ -167,7 +169,7 @@ function renderTimeline(config, state, elapsed, index, uncertain) {
   setText(element('timeline-title'), total ? 'Atskaitos taškai' : 'Rankiniu būdu pažymėti etapai');
   const summary = element('timeline-summary');
   summary.hidden = Boolean(total) || !state;
-  if (!summary.hidden) setText(summary, `${marks.length - 1} / 4 žymų`);
+  if (!summary.hidden) setText(summary, `${marks.length - 1} / 4 ${t('žymų')}`);
   marker.hidden = !total || !active;
   if (total && active) {
     // Include the inter-segment gaps so the indicator stays on the active fill.
@@ -258,12 +260,12 @@ function renderControls() {
   const adjustable = !state && !concurrent && !corruptRecord && !pending;
   document.body.dataset.mode = config.mode;
   document.body.dataset.running = String(active);
-  const name = profileName(config.productId, config.name);
+  const name = t(profileName(config.productId, config.name));
   const configuration = element('configuration');
   configuration.hidden = Boolean(state) || corruptRecord;
   element('session-config').hidden = !configuration.hidden;
   setText(element('session-config'), config.mode !== 'reference' ? name :
-    [name, `${config.temp} °C`, config.productId !== 'pmma' ? config.method : ''].filter(Boolean).join(' · '));
+    [name, `${config.temp} °C`, config.productId !== 'pmma' ? t(config.method) : ''].filter(Boolean).join(' · '));
   tempSelect.disabled = !adjustable || tempSelect.options.length < 2;
   methodSelect.disabled = !adjustable;
   element('setup').hidden = Boolean(state) || corruptRecord;
@@ -278,6 +280,7 @@ function renderControls() {
   modeButton.hidden = !active && !document.body.classList.contains('or-mode');
   modeButton.disabled = changingDisplay || (!active && !document.body.classList.contains('or-mode'));
   wake.hidden = !active || !('wakeLock' in navigator);
+  setText(modeButton, document.body.classList.contains('or-mode') ? 'Išeiti iš OR režimo' : 'OR režimas');
   syncWakeButton();
   renderNotice();
 }
@@ -288,7 +291,7 @@ function render() {
   queueAnimation();
 }
 
-for (const item of PRODUCTS) product.add(new Option(item.name, item.id));
+for (const item of PRODUCTS) product.add(new Option(t(item.name), item.id));
 product.value = draft.productId;
 
 function readRecord() {
@@ -396,7 +399,7 @@ render();
 function loadOptions() {
   const options = settings[product.value];
   tempSelect.replaceChildren(...options.temperatures.map(temp => new Option(`${temp} °C`, String(temp))));
-  methodSelect.replaceChildren(...Object.entries(options.methods).map(([key, name]) => new Option(String(name), key)));
+  methodSelect.replaceChildren(...Object.entries(options.methods).map(([key, name]) => new Option(t(String(name)), key)));
   if (['palacos-r', 'bonos-genta'].includes(product.value)) tempSelect.value = '21';
   element('temp-field').hidden = product.value === 'pmma';
   element('reference-temp').hidden = product.value !== 'pmma';
@@ -410,6 +413,16 @@ function updateDraft() {
 }
 
 loadOptions();
+element('language').addEventListener('click', () => {
+  switchLanguage();
+  for (const option of product.options) {
+    const item = PRODUCTS.find(entry => entry.id === option.value);
+    if (item) option.textContent = t(item.name);
+  }
+  for (const option of methodSelect.options) option.textContent = t(String(settings[product.value].methods[option.value]));
+  timelineConfig = null;
+  render();
+});
 product.addEventListener('change', () => {
   loadOptions();
   updateDraft();
