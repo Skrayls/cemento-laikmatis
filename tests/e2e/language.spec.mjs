@@ -1,3 +1,4 @@
+import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 test('LT and EN localize the complete interface without resetting a running cycle', async ({ page }) => {
@@ -55,4 +56,14 @@ test('direct English link preserves Lithuanian switch and all five profiles', as
   await page.locator('#language').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'lt');
   await expect(page.locator('#start')).toHaveText('Pradėti maišymą');
+});
+
+ test('English setup and active screen pass accessibility audit', async ({ page }) => {
+  await page.goto('/?lang=en');
+  await expect(page.locator('#start')).toBeEnabled();
+  const audit = () => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect((await audit()).violations).toEqual([]);
+  await page.locator('#start').click();
+  await expect(page.locator('body')).toHaveAttribute('data-running', 'true');
+  expect((await audit()).violations).toEqual([]);
 });

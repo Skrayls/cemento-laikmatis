@@ -129,7 +129,7 @@ export function applyLanguage() {
   }
   for (const {node, attr, original} of staticAttributes) node.setAttribute(attr, t(original));
   toggle.textContent = language === 'en' ? 'LT' : 'EN';
-  toggle.setAttribute('aria-label', language === 'en' ? 'Switch to Lithuanian' : 'Switch to English');
+  toggle.setAttribute('aria-label', language === 'en' ? 'LT – Switch to Lithuanian' : 'EN – perjungti į anglų kalbą');
   toggle.title = language === 'en' ? 'Lietuvių' : 'English';
 }
 
