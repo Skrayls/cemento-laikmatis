@@ -397,8 +397,6 @@ test('automated accessibility: setup and active screen', async ({ page }) => {
 for (const [profile, methods, temperatures] of [
   ['refobacin', ['vacuum', 'manual', 'chilledVacuum'], [19, 21, 23]],
   ['hi-fatigue', ['vacuum', 'manual'], [18, 19, 20, 21, 22, 23]],
-  ['palacos-r', ['vacuum', 'manual', 'chilledVacuum'], [19, 21, 23]],
-  ['bonos-genta', ['vacuum', 'manual'], [19, 21, 23]],
 ]) {
   for (const method of methods) for (const temp of temperatures) {
     test(`${profile}: ${method} at ${temp} °C reaches every boundary`, async ({ page }) => {
@@ -438,7 +436,7 @@ for (const [profile, methods, temperatures] of [
 test('the longest mixing method fits the closed selector on narrow phones', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 844 });
   await page.goto('/');
-  await page.locator('#product').selectOption('palacos-r');
+  await page.locator('#product').selectOption('refobacin');
   const method = page.getByLabel('Maišymo būdas');
   await method.selectOption('chilledVacuum');
   const dimensions = await method.evaluate(select => {

@@ -291,7 +291,11 @@ function render() {
   queueAnimation();
 }
 
-for (const item of PRODUCTS) product.add(new Option(t(item.name), item.id));
+// Keep archived competitor reference data for existing session recovery, but expose only supported menu choices.
+const selectableProductIds = new Set(['pmma', 'refobacin', 'hi-fatigue']);
+for (const item of PRODUCTS) {
+  if (selectableProductIds.has(item.id)) product.add(new Option(t(item.name), item.id));
+}
 product.value = draft.productId;
 
 function readRecord() {
@@ -400,14 +404,13 @@ function loadOptions() {
   const options = settings[product.value];
   tempSelect.replaceChildren(...options.temperatures.map(temp => new Option(`${temp} °C`, String(temp))));
   methodSelect.replaceChildren(...Object.entries(options.methods).map(([key, name]) => new Option(t(String(name)), key)));
-  if (['palacos-r', 'bonos-genta'].includes(product.value)) tempSelect.value = '21';
   element('temp-field').hidden = product.value === 'pmma';
   element('reference-temp').hidden = product.value !== 'pmma';
   element('method-field').hidden = !methodSelect.options.length;
 }
 
 function updateDraft() {
-  if (live || pending) return;
+  if (live || pending || !selectableProductIds.has(product.value)) return;
   draft = resolveConfig(product.value, Number(tempSelect.value), methodSelect.value || undefined);
   render();
 }

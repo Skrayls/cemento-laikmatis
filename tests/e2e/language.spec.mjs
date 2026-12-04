@@ -44,18 +44,23 @@ test('LT and EN localize the complete interface without resetting a running cycl
   await expect(page.locator('body')).toHaveAttribute('data-running', 'true');
 });
 
-test('direct English link preserves Lithuanian switch and all five profiles', async ({ page }) => {
+test('direct English link preserves Lithuanian switch and only three selectable profiles', async ({ page }) => {
   await page.goto('/?lang=en');
   await expect(page.locator('#start')).toBeEnabled();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.locator('#product option')).toHaveCount(5);
-  for (const id of ['refobacin', 'hi-fatigue', 'palacos-r', 'bonos-genta']) {
+  await expect(page.locator('#product option')).toHaveCount(3);
+  await expect(page.locator('#product option[value="palacos-r"], #product option[value="bonos-genta"]')).toHaveCount(0);
+  await expect(page.locator('.source-content')).not.toContainText(/PALACOS R|BonOs/i);
+  for (const id of ['refobacin', 'hi-fatigue']) {
     await page.locator('#product').selectOption(id);
     await expect(page.locator('#method option:checked')).toHaveText('Vacuum · unchilled');
   }
   await page.locator('#language').click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'lt');
   await expect(page.locator('#start')).toHaveText('Pradėti maišymą');
+  await expect(page.locator('#product option')).toHaveCount(3);
+  await expect(page.locator('#product option[value="palacos-r"], #product option[value="bonos-genta"]')).toHaveCount(0);
+  await expect(page.locator('.source-content')).not.toContainText(/PALACOS R|BonOs/i);
 });
 
  test('English setup and active screen pass accessibility audit', async ({ page }) => {
